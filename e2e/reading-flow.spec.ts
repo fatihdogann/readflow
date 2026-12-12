@@ -169,7 +169,7 @@ test("güvenlik başlıkları uygulanır ve CSP sayfayı bozmaz", async ({ page 
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["x-frame-options"]).toBe("DENY");
   expect(headers["x-content-type-options"]).toBe("nosniff");
-  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["referrer-policy"]).toBe("same-origin");
 
   // Tema script'i (nonce'lu satır içi) çalıştıysa sınıf bilgisi uygulanmıştır.
   await expect(page.getByRole("heading", { name: "Okumak için bir yer aç." })).toBeVisible();
