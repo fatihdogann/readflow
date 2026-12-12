@@ -42,6 +42,8 @@ export interface DocumentListItem {
   created_at: string;
   updated_at: string;
   preview: string;
+  /** En kısa özetin başı (Markdown); yoksa null. */
+  summary_head: string | null;
   has_note: 0 | 1;
   has_edit: 0 | 1;
   read_state: ReadState;
@@ -80,6 +82,9 @@ const LIST_COLUMNS = `
   d.id, d.title, d.source_type, d.source_domain, d.author, d.published_at,
   d.favorite, d.folder_id, d.created_at, d.updated_at, d.read_state,
   substr(d.original_text, 1, 180) AS preview,
+  (SELECT substr(o.content, 1, 800) FROM document_outputs o
+     WHERE o.document_id = d.id AND o.operation = 'summary'
+     ORDER BY CASE o.summary_level WHEN 'short' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END LIMIT 1) AS summary_head,
   CASE WHEN d.note != '' THEN 1 ELSE 0 END AS has_note,
   CASE WHEN e.id IS NULL THEN 0 ELSE 1 END AS has_edit
 `;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { DocumentListItem } from "@/lib/db/repo/documents";
 import { isSummaryLevel, operationLabel } from "@/lib/types";
 import { StarIcon } from "@/components/Icons";
+import { summaryPreview } from "@/lib/text/summaryPreview";
 
 export type OutputBadge = { operation: "readability" | "summary"; summary_level: string };
 
@@ -81,7 +82,7 @@ export function DocumentList({
                 ))}
               </div>
               <p className="mt-1 line-clamp-1 text-sm leading-relaxed text-stone-600 dark:text-stone-400 sm:line-clamp-2">
-                {doc.preview}
+                {summaryPreview(doc.summary_head) ?? doc.preview}
               </p>
               {doc.matched && doc.matched.length > 0 ? (
                 <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400">

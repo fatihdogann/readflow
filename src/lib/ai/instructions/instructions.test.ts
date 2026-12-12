@@ -47,6 +47,11 @@ describe("AI instructions", () => {
     expect(prompt.length).toBeLessThan(huge.length);
   });
 
+  it("özet dili varsayılan Türkçe, istenirse metnin dili", () => {
+    expect(buildSummaryPrompt(SAMPLE, "short")).toContain("dili ne olursa olsun Türkçe yaz");
+    expect(buildSummaryPrompt(SAMPLE, "short", "source")).toContain("kaynak Türkçe ise Türkçe");
+  });
+
   it("snapshot görselleri ve notlar prompt'a kural listesiyle girer", () => {
     const prompt = buildPromptForSnapshot({
       operation: "summary",

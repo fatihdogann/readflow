@@ -499,5 +499,8 @@
   "AI hazır ({0})": "AI ready ({0})",
   "AI hazır": "AI ready",
   "Deneme AI (geliştirme)": "Mock AI (development)",
-  "AI bağlı değil": "AI not connected"
+  "AI bağlı değil": "AI not connected",
+  "Özet dili": "Summary language",
+  "Her zaman Türkçe": "Always Turkish",
+  "Metnin dilinde": "Same as the text"
 }

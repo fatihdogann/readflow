@@ -6,6 +6,8 @@ import { BackupCard } from "@/components/BackupCard";
 import { BookmarkletCard } from "@/components/BookmarkletCard";
 import { getDb } from "@/lib/db/connection";
 import { isAutoSummaryEnabled } from "@/lib/jobs/autoSummary";
+import { getSummaryLanguage } from "@/lib/ai/summaryLanguage";
+import { LanguageSelect } from "@/components/LanguageSelect";
 
 export const dynamic = "force-dynamic";
 
@@ -24,10 +26,13 @@ export default async function SettingsPage() {
           {t("İçerik gönderme, otomatik özet, yedekleme ve yapay zekâ seçimi.")}</p>
       </header>
       <BookmarkletCard />
-      <AutoSummaryCard initialEnabled={isAutoSummaryEnabled(getDb())} />
+      <AutoSummaryCard initialEnabled={isAutoSummaryEnabled(getDb())} initialLanguage={getSummaryLanguage(getDb())} />
       <BackupCard />
       <AgentRunnerCard />
       <AgentSettings />
+      <section className="rounded-2xl border border-stone-200 bg-white/70 p-2 dark:border-stone-800 dark:bg-stone-900/35">
+        <LanguageSelect />
+      </section>
     </div>
   );
 }

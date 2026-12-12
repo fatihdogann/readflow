@@ -6,6 +6,7 @@
  *
  * Çalıştırma: pnpm dev:mcp  (veya agent konfigürasyonunda: tsx <repo>/src/mcp/server.ts)
  */
+import { getSummaryLanguage } from "../lib/ai/summaryLanguage";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -102,6 +103,7 @@ server.registerTool(
             notesIncluded: job.notes_included === 1,
             notesText: job.notes_text,
             images,
+            summaryLanguage: getSummaryLanguage(db),
           });
     return textResult({
       job,

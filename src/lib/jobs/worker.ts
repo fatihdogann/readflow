@@ -1,3 +1,4 @@
+import { getSummaryLanguage } from "../ai/summaryLanguage";
 import { randomUUID } from "node:crypto";
 import type { SqliteDb } from "../db/connection";
 import { getDocument } from "../db/repo/documents";
@@ -131,6 +132,7 @@ export async function processJob(
           notesIncluded: job.notes_included === 1,
           notesText: job.notes_text,
           images: parseImages(job.source_images),
+          summaryLanguage: getSummaryLanguage(db),
         });
   const snapshotTimeout = aiConfig?.kind === "profile" ? aiConfig.timeout_ms : undefined;
   const timeoutMs =

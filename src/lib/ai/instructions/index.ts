@@ -55,7 +55,7 @@ const LEVEL_RULES: Record<SummaryLevel, string> = {
     "SEVİYE: DETAYLI — orijinal metnin önemli bilgi ve nüanslarının büyük bölümünü koruyan, bölümlenmiş kapsamlı özet. Hedef: ~600-1000 kelime; bölümler, alt başlıklar ve listeler kullan.",
 };
 
-export function buildSummaryPrompt(originalText: string, level: SummaryLevel): string {
+export function buildSummaryPrompt(originalText: string, level: SummaryLevel, language: "tr" | "source" = "tr"): string {
   return `Sen bir profesyonel editör-asistansın. Aşağıdaki metni belirtilen seviyede özetle.
 
 [GÖREV: ÖZET]
@@ -68,7 +68,7 @@ HER SEVİYEDE GEÇERLİ KURALLAR:
 3. Önemli tarihleri koru.
 4. Teknik anlamı bozma; terimleri değiştirme.
 5. Kaynakta olmayan bilgi üretme; yorum ekleme.
-6. Özeti metnin dilinde yaz: kaynak Türkçe ise Türkçe, İngilizce ise İngilizce.
+${language === "tr" ? "6. Özeti kaynağın dili ne olursa olsun Türkçe yaz; özel adları ve yerleşik terimleri çevirme." : "6. Özeti metnin dilinde yaz: kaynak Türkçe ise Türkçe, İngilizce ise İngilizce."}
 
 ÇIKTI FORMATI:
 - Yalnızca Markdown döndür.
@@ -83,12 +83,13 @@ export function buildPromptForJob(
   operation: Operation,
   summaryLevel: StoredSummaryLevel,
   originalText: string,
+  summaryLanguage: "tr" | "source" = "tr",
 ): string {
   if (operation === "readability") {
     return buildReadabilityPrompt(originalText);
   }
   const level: SummaryLevel = isSummaryLevel(summaryLevel) ? summaryLevel : "normal";
-  return buildSummaryPrompt(originalText, level);
+  return buildSummaryPrompt(originalText, level, summaryLanguage);
 }
 
 /** Kullanıcının açıkça dahil ettiği notlar; bağlam olarak verilir, çıktıya kopyalanmaz. */
@@ -99,8 +100,9 @@ export function buildPromptForSnapshot(input: {
   notesIncluded: boolean;
   notesText: string | null;
   images?: string[];
+  summaryLanguage?: "tr" | "source";
 }): string {
-  const base = buildPromptForJob(input.operation, input.summaryLevel, input.sourceText);
+  const base = buildPromptForJob(input.operation, input.summaryLevel, input.sourceText, input.summaryLanguage);
   let prompt = base;
 
   if (input.images && input.images.length > 0) {

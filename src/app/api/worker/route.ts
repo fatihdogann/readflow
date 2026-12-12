@@ -1,3 +1,4 @@
+import { getSummaryLanguage } from "@/lib/ai/summaryLanguage";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { apiErrorResponse, readJsonBody } from "@/lib/api/http";
@@ -148,6 +149,7 @@ export async function POST(request: Request): Promise<Response> {
               notesIncluded: job.notes_included === 1,
               notesText: job.notes_text,
               images,
+              summaryLanguage: getSummaryLanguage(db),
             });
       let aiConfig: AiConfigSnapshot | null = null;
       try {

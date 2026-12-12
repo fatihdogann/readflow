@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AgentStatusBadge } from "./AgentStatusBadge";
 import { ThemeToggle } from "./ThemeToggle";
-import { LanguageSelect } from "./LanguageSelect";
 import { NAV_ITEMS } from "./nav-items";
 import { AddDocumentIcon, CloseIcon, FolderIcon, HeartIcon, HighlightIcon, HistoryIcon, MenuIcon, NoteIcon, PlusIcon, SettingsIcon } from "./Icons";
 import { FOLDERS_CHANGED_EVENT, notifyFoldersChanged } from "@/lib/client/events";
@@ -201,7 +200,6 @@ export function Sidebar() {
       <div className="mt-auto flex flex-col gap-0.5 border-t border-stone-200 pt-3 dark:border-stone-800">
         <AgentStatusBadge />
         <ThemeToggle />
-        <LanguageSelect />
         <LogoutButton />
       </div>
     </aside>
@@ -351,7 +349,6 @@ export function MobileNav() {
                 <FolderSection shared={shared} onNavigate={() => setOpen(false)} />
                 <div className="mt-auto flex flex-col gap-0.5 border-t border-stone-200 pt-3 dark:border-stone-800">
                   <ThemeToggle />
-                  <LanguageSelect />
                   <LogoutButton />
                 </div>
               </div>

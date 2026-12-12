@@ -6,8 +6,8 @@ import { parseLocale } from "@/lib/i18n";
 export function LanguageSelect() {
   const locale = useLocale();
   return (
-    <label className="flex min-h-11 items-center justify-between gap-3 px-3 text-xs text-stone-600 dark:text-stone-400">
-      {locale === "tr" ? "Dil" : "Language"}
+    <label className="flex min-h-11 items-center justify-between gap-3 px-3 text-sm font-semibold">
+      {locale === "tr" ? "Uygulama dili" : "App language"}
       <select
         aria-label={locale === "tr" ? "Uygulama dili" : "App language"}
         value={locale}
