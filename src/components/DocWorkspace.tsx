@@ -12,12 +12,14 @@ import { useDocDetail } from "./doc/useDocDetail";
 import { DocHeader } from "./doc/DocHeader";
 import { AiActions, type AiSelection } from "./doc/AiActions";
 import { ContentTabs } from "./doc/ContentTabs";
+import { SummaryCard } from "./doc/SummaryCard";
 import { NotesPanel } from "./doc/NotesPanel";
 import { ChatPanel } from "./doc/ChatPanel";
 import { RightRail, type RailTab } from "./doc/RightRail";
 import { AnnotationList, useAnnotations } from "./doc/Highlights";
 import { ReadingProgress } from "./doc/ReadingProgress";
 import { Toast } from "./doc/Toast";
+import { mutateJson } from "@/lib/client/api";
 import { notifyFoldersChanged } from "@/lib/client/events";
 
 /** Silme sonrası "Geri al" penceresi; dolunca arşive yönlendirilir. */
@@ -26,9 +28,12 @@ const UNDO_WINDOW_MS = 12_000;
 export function DocWorkspace({
   initial,
   folders,
+  alreadyArchived = false,
 }: {
   initial: DocumentDetail;
   folders: FolderRow[];
+  /** Eklenmek istenen bağlantı arşivde zaten vardı. */
+  alreadyArchived?: boolean;
 }) {
   const t = useT();
   const { detail, setDetail, refresh, statusError } = useDocDetail(initial);
@@ -39,7 +44,11 @@ export function DocWorkspace({
     includeNotes: false,
     summaryLevel: "normal",
   });
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(
+    alreadyArchived ? t("Bu bağlantı zaten arşivindeydi, kayıtlı belgeyi açtım.") : null,
+  );
+  // Dışa aktarma menüsü etkin sekmeyi bilir ama başlıktaki "Diğer" içinde durur.
+  const [exportSlot, setExportSlot] = useState<HTMLElement | null>(null);
   // Tek yardımcı sütun: Not / Vurgular / AI'a sor aynı rafta sekme.
   const [rail, setRail] = useState<RailTab | null>(null);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
@@ -58,6 +67,20 @@ export function DocWorkspace({
     const timer = setTimeout(() => router.push("/history"), UNDO_WINDOW_MS);
     return () => clearTimeout(timer);
   }, [deleted, router]);
+
+  // Sayfa yenilenince "zaten arşivindeydi" bildirimi tekrarlanmasın.
+  useEffect(() => {
+    if (alreadyArchived) window.history.replaceState(null, "", window.location.pathname);
+  }, [alreadyArchived]);
+
+  async function retrySummary(jobId: number): Promise<void> {
+    try {
+      await mutateJson(`/api/jobs/${jobId}/retry`, "POST");
+      await refresh();
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : t("Yeniden deneme başarısız"));
+    }
+  }
 
   const toggleRail = (next: RailTab): void => setRail((current) => (current === next ? null : next));
 
@@ -174,7 +197,10 @@ export function DocWorkspace({
           onRailToggle={toggleRail}
           highlightCount={annotations.length}
           onDeleted={() => setDeleted(true)}
+          exportSlotRef={setExportSlot}
         />
+
+        <SummaryCard detail={detail} onRetry={(jobId) => void retrySummary(jobId)} />
 
         <AiActions
           detail={detail}
@@ -185,12 +211,14 @@ export function DocWorkspace({
             void refresh();
           }}
           onNotice={(message) => setNotice(message || null)}
+          onSummaryRequested={() => setTab("summary")}
         />
 
         <ContentTabs
           detail={detail}
           tab={tab}
           onTabChange={setTab}
+          exportSlot={exportSlot}
           summaryLevel={selection.summaryLevel}
           onSummaryLevelChange={(level: SummaryLevel) => setSelection((prev) => ({ ...prev, summaryLevel: level }))}
           onNotice={(message) => setNotice(message || null)}

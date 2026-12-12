@@ -3,6 +3,7 @@
 import { useT } from "@/lib/i18n/client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { mutateJson } from "@/lib/client/api";
@@ -145,7 +146,8 @@ export function ContentTabs({
   detail,
   tab,
   onTabChange,
-  summaryLevel,
+  exportSlot,
+  summaryLevel: requestedLevel,
   onSummaryLevelChange,
   onNotice,
   onEditChange,
@@ -157,6 +159,7 @@ export function ContentTabs({
   detail: DocumentDetail;
   tab: TabKey;
   onTabChange: (tab: TabKey) => void;
+  exportSlot: HTMLElement | null;
   summaryLevel: SummaryLevel;
   onSummaryLevelChange: (level: SummaryLevel) => void;
   onNotice: (message: string) => void;
@@ -216,7 +219,6 @@ export function ContentTabs({
     [detail.outputs],
   );
   const summaryOutputs = detail.outputs.filter((output) => output.operation === "summary");
-  const summaryOutput = summaryOutputs.find((output) => output.summary_level === summaryLevel) ?? null;
   const activeLevels = useMemo(
     () => SUMMARY_LEVELS.filter((level) => summaryOutputs.some((output) => output.summary_level === level)),
     [summaryOutputs],
@@ -228,6 +230,13 @@ export function ContentTabs({
         job.operation === operation &&
         (level === undefined || job.summary_level === level),
     );
+
+  // Otomatik kısa özet varken "Normal özet kuyrukta" denmesin: istenen seviye yoksa var olan gösterilir.
+  const summaryLevel =
+    activeLevels.includes(requestedLevel) || isActive("summary", requestedLevel)
+      ? requestedLevel
+      : (activeLevels[0] ?? SUMMARY_LEVELS.find((level) => isActive("summary", level)) ?? requestedLevel);
+  const summaryOutput = summaryOutputs.find((output) => output.summary_level === summaryLevel) ?? null;
 
   const tabs = useMemo(
     () =>
@@ -274,8 +283,44 @@ export function ContentTabs({
     }
   }
 
+  const exportMenu =
+    effectiveTab === "summary" ? (
+      summaryOutput ? (
+        <ExportMenu
+          document={doc}
+          output={summaryOutput}
+          variantLabel={t("Özet {0}", t(summaryLevelLabel[summaryLevel]))}
+          revisionId={summaryRevision?.id}
+          onMessage={onNotice}
+        />
+      ) : null
+    ) : effectiveTab === "ai-edit" ? (
+      readabilityOutput ? (
+        <ExportMenu
+          document={doc}
+          output={readabilityOutput}
+          variantLabel={t("AI Düzenlemesi")}
+          revisionId={aiRevision?.id}
+          onMessage={onNotice}
+        />
+      ) : null
+    ) : effectiveTab === "edited" ? (
+      detail.edit ? (
+        <ExportMenu
+          document={doc}
+          output={null}
+          editedContent={detail.edit.content}
+          variantLabel={t("Düzenlenmiş")}
+          onMessage={onNotice}
+        />
+      ) : null
+    ) : (
+      <ExportMenu document={doc} output={null} variantLabel={t("Orijinal")} onMessage={onNotice} />
+    );
+
   return (
     <div className="flex flex-col gap-4">
+      {exportSlot ? createPortal(exportMenu, exportSlot) : null}
       <div role="tablist" aria-label={t("İçerik görünümleri")} className="no-print flex flex-wrap items-center gap-1 border-b border-stone-200 dark:border-stone-800">
         {tabs.map((entry, index) => (
           <TabButton
@@ -320,54 +365,19 @@ export function ContentTabs({
               ))}
             </div>
           ) : null}
-          {effectiveTab === "original" ? (
-            <ExportMenu
-              document={doc}
-              output={null}
-              variantLabel={t("Orijinal")}
-              onMessage={onNotice}
-            />
-          ) : null}
-          {effectiveTab === "edited" && detail.edit ? (
-            <ExportMenu
-              document={doc}
-              output={null}
-              editedContent={detail.edit.content}
-              variantLabel={t("Düzenlenmiş")}
-              onMessage={onNotice}
-            />
-          ) : null}
           {effectiveTab === "ai-edit" && readabilityOutput ? (
-            <>
-              <RevisionPicker
-                outputId={readabilityOutput.id}
-                selectedId={aiRevision?.id ?? null}
-                onSelect={(revision) => setAiRevision(revision)}
-              />
-              <ExportMenu
-                document={doc}
-                output={readabilityOutput}
-                variantLabel={t("AI Düzenlemesi")}
-                revisionId={aiRevision?.id}
-                onMessage={onNotice}
-              />
-            </>
+            <RevisionPicker
+              outputId={readabilityOutput.id}
+              selectedId={aiRevision?.id ?? null}
+              onSelect={(revision) => setAiRevision(revision)}
+            />
           ) : null}
           {effectiveTab === "summary" && summaryOutput ? (
-            <>
-              <RevisionPicker
-                outputId={summaryOutput.id}
-                selectedId={summaryRevision?.id ?? null}
-                onSelect={(revision) => setSummaryRevision(revision)}
-              />
-              <ExportMenu
-                document={doc}
-                output={summaryOutput}
-                variantLabel={t("Özet {0}", t(summaryLevelLabel[summaryLevel]))}
-                revisionId={summaryRevision?.id}
-                onMessage={onNotice}
-              />
-            </>
+            <RevisionPicker
+              outputId={summaryOutput.id}
+              selectedId={summaryRevision?.id ?? null}
+              onSelect={(revision) => setSummaryRevision(revision)}
+            />
           ) : null}
         </div>
       </div>

@@ -55,12 +55,15 @@ export function AiActions({
   onSelectionChange,
   onJobsChange,
   onNotice,
+  onSummaryRequested,
 }: {
   detail: DocumentDetail;
   selection: AiSelection;
   onSelectionChange: (next: AiSelection) => void;
   onJobsChange: (jobs: JobRow[]) => void;
   onNotice: (message: string) => void;
+  /** Özet istenince sonucu gösterecek sekme açılır. */
+  onSummaryRequested: () => void;
 }) {
   const t = useT();
   const doc = detail.document;
@@ -124,6 +127,10 @@ export function AiActions({
       onJobsChange([body.job, ...detail.jobs.filter((job) => job.id !== body.job.id)]);
       setRerunJob(null);
       onNotice("");
+      if (operation === "summary") {
+        if (level) onSelectionChange({ ...selection, summaryLevel: level });
+        onSummaryRequested();
+      }
     } catch (error) {
       onNotice(error instanceof Error ? error.message : t("İş kuyruğa eklenemedi"));
     } finally {
@@ -171,7 +178,7 @@ export function AiActions({
         ? t("Düzenlenmiş")
         : hasEdit
           ? t("Düzenlenmiş (otomatik)")
-          : "Orijinal (otomatik)";
+          : t("Orijinal (otomatik)");
   const configLabel = `${selectedProfile?.name ?? t("Otomatik AI")} · ${sourceLabel}${selection.includeNotes ? t(" · Not dahil") : ""}`;
 
   return (
@@ -378,7 +385,7 @@ export function AiActions({
                       className="min-h-[32px] underline underline-offset-2 hover:text-stone-900 dark:hover:text-stone-100"
                       onClick={() => void retry(job.id)}
                     >
-                      {t("Yeniden dene (aynı snapshot)")}</button>
+                      {t("Yeniden dene")}</button>
                     <button
                       type="button"
                       className="min-h-[32px] underline underline-offset-2 hover:text-stone-900 dark:hover:text-stone-100"

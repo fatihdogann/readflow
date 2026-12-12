@@ -192,6 +192,11 @@ export function HighlightedArticle({
   onLinkedChange: (linkedIds: number[]) => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Adresimiz görsel sunucusuna gitmesin; uzun makalede görünmeyen görsel inmesin.
+  const imageSafeHtml = useMemo(
+    () => html.replaceAll("<img ", '<img loading="lazy" referrerpolicy="no-referrer" '),
+    [html],
+  );
 
   useEffect(() => {
     const container = containerRef.current;
@@ -230,7 +235,7 @@ export function HighlightedArticle({
     onLinkedChange(linked);
   }, [html, annotations, onLinkedChange]);
 
-  return <article ref={containerRef} className="article" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <article ref={containerRef} className="article" dangerouslySetInnerHTML={{ __html: imageSafeHtml }} />;
 }
 
 /**

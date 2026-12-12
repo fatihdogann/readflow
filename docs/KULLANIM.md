@@ -22,7 +22,7 @@ Uygulama Mac açılınca kendiliğinden başlar. Telefondan erişmek için Mac'i
 1. **İçerik ekle.** Ana sayfadaki kutuya bağlantı yapıştır, metin bırak veya dosya sürükle.
 2. **Oku.** Belge sayfasında Orijinal sekmesi hiç değişmez. Okudukça altını çiz, kenara not düş.
 3. **AI'a iş ver.** **Özetle** (Kısa/Normal/Detaylı) veya **Okunabilirliği Artır**. İş kuyruğa girer, worker CLI'ını çalıştırır, sonuç sekme olarak görünür.
-4. **Dışa aktar.** Her çıktının **Dışa Aktar** menüsü var: kopyala, Markdown, TXT, DOCX, PDF.
+4. **Dışa aktar.** Belgedeki **Diğer** menüsünde **Dışa Aktar** açık sekmeyi verir: kopyala, Markdown, TXT, DOCX, PDF.
 
 ## İçerik eklemenin beş yolu
 

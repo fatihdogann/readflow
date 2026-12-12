@@ -389,7 +389,11 @@ export function extractFromHtml(html: string, baseUrl: string): ArticleExtractio
     doc.querySelector("main h1")?.textContent ??
     doc.querySelector("h1")?.textContent ??
     "";
-  const headlineClean = headline.replace(/\s+/g, " ").trim();
+  const h1 = headline.replace(/\s+/g, " ").trim();
+  // Makale dışındaki h1 kurum/site adı olabilir; sayfa başlığında geçmiyorsa manşet sayılmaz.
+  const inArticle = doc.querySelector("article h1, main h1") !== null;
+  const headlineClean =
+    inArticle || !pageTitle || pageTitle.toLocaleLowerCase().includes(h1.toLocaleLowerCase()) ? h1 : "";
 
   const fallbackText = (doc.body?.textContent ?? "")
     .replace(/[ \t]+/g, " ")

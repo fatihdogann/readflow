@@ -122,6 +122,31 @@ export function getDocument(db: SqliteDb, id: number): DocumentRow | null {
   return row ?? null;
 }
 
+/** Aynı sayfayı farklı gösteren parçaları (çapa, izleme parametreleri) atar. */
+function comparableUrl(raw: string): string | null {
+  try {
+    const url = new URL(raw);
+    url.hash = "";
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^(utm_.+|fbclid|gclid)$/i.test(key)) url.searchParams.delete(key);
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+/** Arşivdeki (silinmemiş) aynı bağlantı; birden fazlaysa en yenisi. */
+export function findDocumentByUrl(db: SqliteDb, url: string): DocumentRow | null {
+  const wanted = comparableUrl(url);
+  if (!wanted) return null;
+  const rows = db
+    .prepare(`SELECT id, source_url FROM documents WHERE deleted_at IS NULL AND source_url LIKE ? ESCAPE '\\' ORDER BY id DESC`)
+    .all(`%${escapeLike(new URL(wanted).hostname)}%`) as Array<{ id: number; source_url: string }>;
+  const match = rows.find((row) => comparableUrl(row.source_url) === wanted);
+  return match ? getDocument(db, match.id) : null;
+}
+
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (c) => `\\${c}`);
 }

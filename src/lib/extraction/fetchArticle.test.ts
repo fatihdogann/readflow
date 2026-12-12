@@ -42,6 +42,11 @@ describe("assertPublicHttpUrl", () => {
 describe("extractFromHtml", () => {
   const result = extractFromHtml(fixture, "https://orneksite.com/blog/yapay-zeka-bellek");
 
+  it("makale dışındaki kurum adını başlık sanmaz", () => {
+    const html = `<html><head><title>The Fed - Meeting calendars</title></head><body><h1>Board of Governors</h1><div><p>${"The committee holds regular meetings every year. ".repeat(20)}</p></div></body></html>`;
+    expect(extractFromHtml(html, "https://example.com/x").title).toContain("Meeting calendars");
+  });
+
   it("başlık, yazar ve yayın tarihini çıkarır", () => {
     expect(result.title).toContain("Yapay Zeka ve Uzun Vadeli Bellek");
     expect(result.author).toContain("Ayşe Yılmaz");

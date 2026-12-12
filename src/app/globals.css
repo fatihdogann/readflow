@@ -333,3 +333,24 @@ html {
     display: none !important;
   }
 }
+
+/* Makalenin üstündeki kısa özet */
+.summary-body > * + * {
+  margin-top: 0.5em;
+}
+.summary-body ul,
+.summary-body ol {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.summary-body ol {
+  list-style: decimal;
+}
+.summary-body :is(h1, h2, h3, h4) {
+  font-weight: 600;
+}
+.summary-body-clamped {
+  max-height: 4.9em;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}

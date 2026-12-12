@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n/client";
 
 import { useState } from "react";
 import { buildMarkdown, buildTxt, slugify } from "@/lib/export/format";
+import { ChevronDownIcon } from "@/components/Icons";
 import type { DocumentRow } from "@/lib/db/repo/documents";
 import type { OutputRow } from "@/lib/db/repo/outputs";
 
@@ -79,14 +80,15 @@ export function ExportMenu({
   }
 
   const itemClass =
-    "block w-full px-3 py-2 text-left text-xs hover:bg-stone-100 disabled:opacity-40 dark:hover:bg-stone-800";
+    "block min-h-[36px] w-full rounded-lg px-3 text-left text-sm text-stone-700 hover:bg-stone-100 dark:text-stone-300 disabled:opacity-40 dark:hover:bg-stone-800";
 
   return (
-    <details className="no-print relative">
-      <summary className="cursor-pointer list-none rounded-md border border-stone-300 px-2.5 py-1.5 text-xs text-stone-600 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-400 dark:hover:bg-stone-800">
-        {t("Dışa Aktar ·")}{" "}{variantLabel}
+    <details className="group/export no-print">
+      <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between rounded-lg px-3 text-sm marker:hidden hover:bg-stone-100 dark:hover:bg-stone-800">
+        <span>{t("Dışa Aktar ·")}{" "}{variantLabel}</span>
+        <ChevronDownIcon size={16} className="text-stone-500 transition-transform group-open/export:rotate-180" />
       </summary>
-      <div className="absolute right-0 z-20 mt-1 w-48 overflow-hidden rounded-lg border border-stone-200 bg-white py-1 shadow-lg dark:border-stone-700 dark:bg-stone-900">
+      <div className="pb-1 pl-3">
         <button
           type="button"
           className={itemClass}

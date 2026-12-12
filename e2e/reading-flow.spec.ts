@@ -39,6 +39,32 @@ test("metin ekleme, doğal düzenleme, not ve yerel AI özeti birlikte çalış�
   await expect(page.getByRole("heading", { name: "Mock Özet" })).toBeVisible({ timeout: 15_000 });
 });
 
+test("uzun metnin kısa özeti kendiliğinden gelir, aynı bağlantı yeniden eklenmez", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Bağlantı veya metin").fill("Otomatik Özet\n\n" + "Uzun bir paragrafın cümlesi. ".repeat(80));
+  await page.getByRole("button", { name: "Kaydet", exact: true }).click();
+  await expect(page).toHaveURL(/\/doc\/\d+$/);
+  await expect(page.getByRole("region", { name: "Kısa özet" })).toContainText("Mock Özet", { timeout: 15_000 });
+
+  const html = `<html><head><title>Tek Kayıt</title></head><body><article><h1>Tek Kayıt</h1><p>${"Aynı sayfa. ".repeat(60)}</p></article></body></html>`;
+  const sourceUrl = `https://example.com/tek-${Date.now()}`;
+  // Tarayıcı içinden: Secure oturum çerezi http üzerinde page.request ile gitmez.
+  const first = await page.evaluate(
+    async (body) =>
+      (await fetch("/api/documents", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      })).json() as Promise<{ id: number }>,
+    { html, sourceUrl },
+  );
+  await page.goto("/");
+  await page.getByLabel("Bağlantı veya metin").fill(sourceUrl);
+  await page.getByRole("button", { name: "Kaydet", exact: true }).click();
+  await expect(page.getByText("Bu bağlantı zaten arşivindeydi")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/doc/${first.id}$`));
+});
+
 test("klasör belge sayısı sayfa yenilenmeden güncellenir", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Masaüstü sidebar davranışı");
 
@@ -50,6 +76,7 @@ test("klasör belge sayısı sayfa yenilenmeden güncellenir", async ({ page }, 
   await page.getByPlaceholder("Bağlantı ekle, metin yapıştır veya dosya bırak…").fill("Sayaç belgesi\n\nKlasöre taşınacak içerik.");
   await page.getByRole("button", { name: "Kaydet" }).click();
   await expect(page).toHaveURL(/\/doc\/\d+$/);
+  await page.locator("summary").filter({ hasText: "Diğer" }).click();
   await page.getByLabel("Klasör:").selectOption({ label: "Canlı Sayaç" });
 
   await expect(page.getByRole("link", { name: "Canlı Sayaç", exact: true }).locator("..")).toContainText("1");

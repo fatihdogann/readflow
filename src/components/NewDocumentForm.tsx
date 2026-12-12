@@ -25,9 +25,9 @@ export function NewDocumentForm({ initialValue = "" }: { initialValue?: string }
   const isUrl = useMemo(() => looksLikeUrl(value), [value]);
 
   async function open(response: Response): Promise<void> {
-    const body = (await response.json()) as { id?: number; error?: string };
+    const body = (await response.json()) as { id?: number; existing?: boolean; error?: string };
     if (!response.ok || !body.id) throw new Error(t(body.error ?? "İçerik kaydedilemedi"));
-    router.push(`/doc/${body.id}`);
+    router.push(`/doc/${body.id}${body.existing ? "?existing=1" : ""}`);
   }
 
   async function submit(event: React.FormEvent) {
@@ -78,9 +78,10 @@ export function NewDocumentForm({ initialValue = "" }: { initialValue?: string }
     }
   }
 
-  function upload(file: File): Promise<Response> {
+  function upload(file: File, bulk = false): Promise<Response> {
     const form = new FormData();
     form.append("file", file);
+    if (bulk) form.append("bulk", "1");
     return fetch("/api/documents", { method: "POST", body: form });
   }
 
@@ -99,7 +100,7 @@ export function NewDocumentForm({ initialValue = "" }: { initialValue?: string }
       const failed: string[] = [];
       for (const [index, file] of files.entries()) {
         setNotice(`${index + 1}/${files.length}: ${file.name}`);
-        const response = await upload(file).catch(() => null);
+        const response = await upload(file, true).catch(() => null);
         if (!response?.ok) failed.push(file.name);
       }
       setNotice(`${files.length - failed.length} belge eklendi.`);

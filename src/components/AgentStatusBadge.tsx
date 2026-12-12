@@ -51,7 +51,7 @@ function toView(status: AgentStatusResponse | null, fetchFailures: number, t: Re
   }
   if (status.envLock.locked) {
     return {
-      label: status.agentMode === "none" ? t("Agent devre dışı") : t("Agent hazır ({0})", status.agentName ?? "env"),
+      label: status.agentMode === "none" ? t("AI kapalı") : t("AI hazır ({0})", status.agentName ?? "env"),
       color: status.agentMode === "none" ? "bg-red-500" : "bg-emerald-600",
       detail: t("{0} · Ayarlar ekranında değiştirilemez", status.envLock.description),
     };
@@ -59,20 +59,20 @@ function toView(status: AgentStatusResponse | null, fetchFailures: number, t: Re
   if (status.defaultProfileId && status.profiles.some((p) => p.id === status.defaultProfileId)) {
     const profile = status.profiles.find((p) => p.id === status.defaultProfileId)!;
     return {
-      label: t("Agent hazır"),
+      label: t("AI hazır"),
       color: "bg-emerald-600",
       detail: t("Varsayılan profil: {0} ({1}){2}", profile.name, profile.cli, status.counts.pending > 0 ? t(" · {0} kuyrukta", status.counts.pending) : ""),
     };
   }
   if (status.agentMode === "command" || status.agentMode === "mock") {
     return {
-      label: status.agentMode === "mock" ? t("Mock agent (geliştirme)") : t("Agent hazır"),
+      label: status.agentMode === "mock" ? t("Deneme AI (geliştirme)") : t("AI hazır"),
       color: status.agentMode === "mock" ? "bg-amber-500" : "bg-emerald-600",
       detail: t("{0} bağlı{1}", status.agentName ?? "agent", status.counts.pending > 0 ? t(" · {0} kuyrukta", status.counts.pending) : ""),
     };
   }
   return {
-    label: t("Agent bağlı değil"),
+    label: t("AI bağlı değil"),
     color: "bg-red-500",
     detail: status.message ?? t("Ayarlar ekranından profil oluştur veya READFLOW_AGENT_CMD ile bağla"),
   };

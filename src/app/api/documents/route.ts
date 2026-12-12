@@ -2,6 +2,7 @@ import { z } from "zod";
 import { apiErrorResponse, readJsonBody } from "@/lib/api/http";
 import { getDb } from "@/lib/db/connection";
 import { createDocumentFromInput, type CreateDocumentInput } from "@/lib/documents/service";
+import { queueAutoSummary } from "@/lib/jobs/autoSummary";
 import { InputError } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ const createSchema = z
   });
 
 /** multipart/form-data: dosya yükleme (PDF, .docx, .md, .txt). */
-async function inputFromFormData(request: Request): Promise<CreateDocumentInput> {
+async function inputFromFormData(request: Request): Promise<CreateDocumentInput & { bulk: boolean }> {
   const form = await request.formData();
   const file = form.get("file");
   if (!(file instanceof File)) throw new InputError("Dosya bulunamadı");
@@ -40,6 +41,7 @@ async function inputFromFormData(request: Request): Promise<CreateDocumentInput>
       fileName: file.name,
       contentType: file.type,
     },
+    bulk: form.get("bulk") === "1",
     title: typeof form.get("title") === "string" ? String(form.get("title")) : undefined,
     folderId: Number.isInteger(folderId) && folderId! > 0 ? folderId : null,
   };
@@ -50,10 +52,15 @@ export async function POST(request: Request): Promise<Response> {
     const contentType = request.headers.get("content-type") ?? "";
     const input = contentType.includes("multipart/form-data")
       ? await inputFromFormData(request)
-      : createSchema.parse(await readJsonBody(request));
+      : { ...createSchema.parse(await readJsonBody(request)), bulk: false };
 
     const document = await createDocumentFromInput(getDb(), input);
-    return Response.json({ id: document.id, title: document.title }, { status: 201 });
+    // Toplu yüklemede onlarca özet işi birden açılmasın.
+    if (!document.existing && !input.bulk) queueAutoSummary(getDb(), document);
+    return Response.json(
+      { id: document.id, title: document.title, existing: document.existing ?? false },
+      { status: document.existing ? 200 : 201 },
+    );
   } catch (error) {
     return apiErrorResponse(error);
   }

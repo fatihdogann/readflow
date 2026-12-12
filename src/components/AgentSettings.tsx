@@ -213,7 +213,7 @@ export function AgentSettings() {
     <div className="flex flex-col gap-10">
       {data.envLock.locked ? (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200" role="note">
-          <strong className="inline-flex items-center gap-1.5"><LockIcon size={15} /> {" "}{t("Environment tarafından yönetiliyor.")}</strong> {data.envLock.description}{t(". Bu ekrandan profil/varsayılan seçimi şu anda etkisizdir; kilidi açmak için ortam değişkenlerini (.env.local) kaldırın.")}</div>
+          <strong className="inline-flex items-center gap-1.5"><LockIcon size={15} /> {" "}{t("Bu ayar ortam değişkeniyle sabitlenmiş.")}</strong> {data.envLock.description}{t(". Bu ekrandan profil/varsayılan seçimi şu anda etkisizdir; kilidi açmak için ortam değişkenlerini (.env.local) kaldırın.")}</div>
       ) : null}
 
       {error ? (
@@ -227,55 +227,11 @@ export function AgentSettings() {
         </p>
       ) : null}
 
-      <section aria-labelledby="cli-status">
-        <h2 id="cli-status" className="mb-2 text-sm font-semibold">
-          {t("Kurulu CLI'lar ve yetenekler")}</h2>
-        <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">
-          {t("\"Bulundu\" yalnızca CLI'ın kurulu olduğu anlamına gelir; gerçek çalışma doğrulaması profil satırındaki")}{" "}<strong>{t("Bağlantıyı doğrula")}</strong> {" "}{t("ile yapılır.")}</p>
-        <ul className="grid gap-3 md:grid-cols-3">
-          {data.candidates.map((candidate) => (
-            <li key={candidate.cli} className="rounded-2xl border border-stone-200 bg-white/65 p-4 text-xs shadow-[0_10px_28px_rgba(28,25,23,0.04)] dark:border-stone-800 dark:bg-stone-900/35 dark:shadow-none">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold capitalize">{candidate.cli}</span>
-                {candidate.found ? (
-                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
-                    {t("bulundu")}{candidate.version ? ` · ${candidate.version}` : ""}
-                  </span>
-                ) : (
-                  <span className="rounded bg-white px-1.5 py-0.5 font-medium text-stone-600 ring-1 ring-stone-200 dark:bg-stone-900 dark:text-stone-400 dark:ring-stone-700">
-                    {t("kurulu değil")}</span>
-                )}
-                {candidate.nonInteractive ? (
-                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                    non-interactive ✓
-                  </span>
-                ) : (
-                  <span className="rounded bg-red-100 px-1.5 py-0.5 text-red-700 dark:bg-red-950/50 dark:text-red-300">
-                    {t("non-interactive doğrulanamadı")}</span>
-                )}
-                {candidate.modelFlag ? <span className="text-stone-500 dark:text-stone-400">--model ✓</span> : null}
-                {candidate.providerFlag ? <span className="text-stone-500 dark:text-stone-400">--provider ✓</span> : null}
-                {candidate.sandboxReadonlyFlag ? <span className="text-stone-500 dark:text-stone-400">read-only sandbox ✓</span> : null}
-                {candidate.effortFlag ? <span className="text-stone-500 dark:text-stone-400">--effort ✓</span> : null}
-                {candidate.configOverrideFlag ? <span className="text-stone-500 dark:text-stone-400">-c config ✓</span> : null}
-                {candidate.argvRequired ? <span className="text-stone-500 dark:text-stone-400">{t("prompt=argv (zorunlu)")}</span> : null}
-                {candidate.modelOptions ? (
-                  <span className="text-stone-500 dark:text-stone-400">{t("model kataloğu:")}{" "}{candidate.modelOptions.length} model</span>
-                ) : null}
-              </div>
-              {candidate.notes.length > 0 ? (
-                <p className="mt-3 border-t border-stone-200 pt-2 text-[11px] leading-relaxed text-stone-500 dark:border-stone-800 dark:text-stone-400">{candidate.notes.join(" · ")}</p>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section aria-labelledby="profiles">
         <h2 id="profiles" className="mb-2 text-sm font-semibold">
-          {t("Profiller")}</h2>
+          {t("Yapay zekâ sırası")}</h2>
         <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">
-          {t("Sıra failover zinciridir: üstteki başarısız olursa bir alttaki denenir. Oklarla sırayı değiştirebilirsin.")}</p>
+          {t("İşi varsayılan yapar. Çalışmazsa sıradaki denenir; sırayı oklarla değiştirebilirsin.")}</p>
         {data.profiles.length === 0 ? (
           <p className="text-xs text-stone-500 dark:text-stone-400">{t("Henüz profil yok — aşağıdan oluştur.")}</p>
         ) : (
@@ -283,7 +239,7 @@ export function AgentSettings() {
             {data.profiles.map((profile, index) => (
               <li key={profile.id} className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white/70 p-4 shadow-[0_12px_34px_rgba(28,25,23,0.045)] dark:border-stone-800 dark:bg-stone-900/35 dark:shadow-none">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-stone-200 text-[11px] font-semibold tabular-nums text-stone-700 dark:bg-stone-700 dark:text-stone-200" title={t("Failover sırası")}>
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-stone-200 text-[11px] font-semibold tabular-nums text-stone-700 dark:bg-stone-700 dark:text-stone-200" title={t("Deneme sırası")}>
                     {index + 1}
                   </span>
                   <span className="text-sm font-semibold">{profile.name}</span>
@@ -294,14 +250,12 @@ export function AgentSettings() {
                   {profile.provider ? <span className="text-stone-500 dark:text-stone-400">provider: {profile.provider}</span> : null}
                   {profile.effort ? (
                     supportsEffort(data.candidates.find((candidate) => candidate.cli === profile.cli)) ? (
-                      <span className="text-stone-500 dark:text-stone-400">effort: {profile.effort}</span>
+                      <span className="text-stone-500 dark:text-stone-400">{t("düşünme düzeyi:")} {profile.effort}</span>
                     ) : (
                       <span className="text-amber-700 dark:text-amber-400" title={t("Bu CLI'ın help çıktısında effort bayrağı yok — değer argv'ye eklenmez")}>
                         effort: {profile.effort} {" "}{t("(bu CLI desteklemiyor)")}</span>
                     )
                   ) : null}
-                  <span className="text-stone-500 dark:text-stone-400">transport: {profile.transport}</span>
-                  <span className="text-stone-500 dark:text-stone-400">rev: {profile.config_revision}</span>
                   {data.defaultProfileId === profile.id ? (
                     <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
                       {t("varsayılan")}</span>
@@ -320,7 +274,7 @@ export function AgentSettings() {
                     {t("Bu varsayılan profil henüz doğrulanmadı. İlk işten önce bağlantıyı doğrulaman önerilir.")}</p>
                 ) : null}
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-0.5" role="group" aria-label={t("Failover sırası")}>
+                  <div className="flex items-center gap-0.5" role="group" aria-label={t("Deneme sırası")}>
                     <button
                       type="button"
                       onClick={() => void move(profile, -1)}
@@ -342,11 +296,11 @@ export function AgentSettings() {
                   </div>
                   {supportsEffort(data.candidates.find((candidate) => candidate.cli === profile.cli)) ? (
                     <label className="flex items-center gap-1 text-xs text-stone-600 dark:text-stone-400">
-                      effort
+                      {t("Düşünme düzeyi")}
                       <select
                         value={profile.effort ?? ""}
                         onChange={(event) => void setEffort(profile, event.target.value)}
-                        aria-label={`${profile.name} reasoning effort`}
+                        aria-label={`${profile.name}: ${t("Düşünme düzeyi")}`}
                         className="min-h-[36px] rounded-md border border-stone-300 bg-white px-2 text-xs dark:border-stone-700 dark:bg-stone-900"
                       >
                         <option value="">{t("varsayılan")}</option>
@@ -537,6 +491,50 @@ export function AgentSettings() {
       </section>
 
       <TelegramSection />
+
+      <details>
+        <summary className="mb-2 min-h-[40px] cursor-pointer text-sm font-semibold leading-10">
+          {t("Teknik ayrıntılar")}</summary>
+        <p className="mb-3 text-xs text-stone-500 dark:text-stone-400">
+          {t("\"Bulundu\" yalnızca CLI'ın kurulu olduğu anlamına gelir; gerçek çalışma doğrulaması profil satırındaki")}{" "}<strong>{t("Bağlantıyı doğrula")}</strong> {" "}{t("ile yapılır.")}</p>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {data.candidates.map((candidate) => (
+            <li key={candidate.cli} className="rounded-2xl border border-stone-200 bg-white/65 p-4 text-xs shadow-[0_10px_28px_rgba(28,25,23,0.04)] dark:border-stone-800 dark:bg-stone-900/35 dark:shadow-none">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold capitalize">{candidate.cli}</span>
+                {candidate.found ? (
+                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                    {t("bulundu")}{candidate.version ? ` · ${candidate.version}` : ""}
+                  </span>
+                ) : (
+                  <span className="rounded bg-white px-1.5 py-0.5 font-medium text-stone-600 ring-1 ring-stone-200 dark:bg-stone-900 dark:text-stone-400 dark:ring-stone-700">
+                    {t("kurulu değil")}</span>
+                )}
+                {candidate.nonInteractive ? (
+                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    non-interactive ✓
+                  </span>
+                ) : (
+                  <span className="rounded bg-red-100 px-1.5 py-0.5 text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                    {t("non-interactive doğrulanamadı")}</span>
+                )}
+                {candidate.modelFlag ? <span className="text-stone-500 dark:text-stone-400">--model ✓</span> : null}
+                {candidate.providerFlag ? <span className="text-stone-500 dark:text-stone-400">--provider ✓</span> : null}
+                {candidate.sandboxReadonlyFlag ? <span className="text-stone-500 dark:text-stone-400">read-only sandbox ✓</span> : null}
+                {candidate.effortFlag ? <span className="text-stone-500 dark:text-stone-400">--effort ✓</span> : null}
+                {candidate.configOverrideFlag ? <span className="text-stone-500 dark:text-stone-400">-c config ✓</span> : null}
+                {candidate.argvRequired ? <span className="text-stone-500 dark:text-stone-400">{t("prompt=argv (zorunlu)")}</span> : null}
+                {candidate.modelOptions ? (
+                  <span className="text-stone-500 dark:text-stone-400">{t("model kataloğu:")}{" "}{candidate.modelOptions.length} model</span>
+                ) : null}
+              </div>
+              {candidate.notes.length > 0 ? (
+                <p className="mt-3 border-t border-stone-200 pt-2 text-[11px] leading-relaxed text-stone-500 dark:border-stone-800 dark:text-stone-400">{candidate.notes.join(" · ")}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

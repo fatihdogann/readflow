@@ -45,7 +45,7 @@
         done("Readflow: " + (result.body.error || "eklenemedi"), false);
         return;
       }
-      done("Readflow'a eklendi ✓", true);
+      done(result.body.existing ? "Zaten Readflow arşivinde ✓" : "Readflow'a eklendi ✓", true);
     })
     .catch(function () {
       done("Readflow'a ulaşılamadı", false);

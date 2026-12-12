@@ -20,6 +20,7 @@ export function DocHeader({
   onRailToggle,
   highlightCount,
   onDeleted,
+  exportSlotRef,
 }: {
   detail: DocumentDetail;
   folders: FolderRow[];
@@ -28,6 +29,8 @@ export function DocHeader({
   onRailToggle: (tab: RailTab) => void;
   highlightCount: number;
   onDeleted: () => void;
+  /** Etkin sekmenin dışa aktarma menüsü buraya yerleşir. */
+  exportSlotRef: (element: HTMLElement | null) => void;
 }) {
   const t = useT();
   const doc = detail.document;
@@ -97,18 +100,25 @@ export function DocHeader({
 
   const metaParts: string[] = [];
   if (doc.author) metaParts.push(formatAuthorByline(doc.author));
-  if (doc.published_at) metaParts.push(t("Yayın: {0}", doc.published_at.slice(0, 10)));
-  metaParts.push(t("Arşiv: {0}", doc.created_at.slice(0, 10)));
+  const archivedAt = t("Arşiv: {0}", doc.created_at.slice(0, 10));
+  metaParts.push(doc.published_at ? t("Yayın: {0}", doc.published_at.slice(0, 10)) : archivedAt);
+
+  const closeMenu = (): void => {
+    moreRef.current?.removeAttribute("open");
+    moreRef.current?.querySelector("summary")?.focus();
+  };
+  const menuItemClass =
+    "flex min-h-[40px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-stone-100 dark:hover:bg-stone-800";
 
   return (
-    <header className="flex flex-col gap-4 border-b border-stone-200 pb-5 dark:border-stone-800">
+    <header className="flex flex-col gap-3 border-b border-stone-200 pb-4 dark:border-stone-800">
       {/* Başlık ile araç grubu aynı satıra sığmazsa grup alt satıra iner:
           shrink-0 grup başlığı tek kelimelik sütuna sıkıştırmasın. */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <h1 className="min-w-0 flex-1 basis-[20ch] max-w-[34ch] text-2xl font-semibold leading-[1.18] tracking-[-0.028em] md:text-3xl">
           {doc.title}
         </h1>
-        <div className="no-print flex w-full min-w-0 flex-wrap items-center gap-1 sm:w-auto sm:pt-0.5">
+        <div className="no-print flex w-full min-w-0 items-center gap-0.5 sm:w-auto sm:gap-1 sm:pt-0.5">
           <button
             type="button"
             onClick={() => void patch({ favorite: doc.favorite === 0 })}
@@ -124,7 +134,7 @@ export function DocHeader({
             onClick={() => onRailToggle("note")}
             data-rail-trigger="note"
             aria-expanded={rail === "note"}
-            className={`flex h-10 min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-stone-200/70 dark:hover:bg-stone-800 ${
+            className={`flex h-10 min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm hover:bg-stone-200/70 dark:hover:bg-stone-800 sm:px-3 ${
               rail === "note" ? "bg-stone-200/80 font-medium dark:bg-stone-800" : "text-stone-600 dark:text-stone-300"
             }`}
             title={t("Kişisel notu aç/kapat")}
@@ -136,7 +146,7 @@ export function DocHeader({
             onClick={() => onRailToggle("highlights")}
             data-rail-trigger="highlights"
             aria-expanded={rail === "highlights"}
-            className={`flex h-10 min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-stone-200/70 dark:hover:bg-stone-800 ${
+            className={`hidden h-10 min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm hover:bg-stone-200/70 dark:hover:bg-stone-800 sm:flex sm:px-3 ${
               rail === "highlights" ? "bg-stone-200/80 font-medium dark:bg-stone-800" : "text-stone-600 dark:text-stone-300"
             }`}
             title={t("Vurguları aç/kapat")}
@@ -152,16 +162,64 @@ export function DocHeader({
             onClick={() => onRailToggle("chat")}
             data-rail-trigger="chat"
             aria-expanded={rail === "chat"}
-            className={`flex h-10 min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-stone-200/70 dark:hover:bg-stone-800 ${
+            className={`flex h-10 min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm hover:bg-stone-200/70 dark:hover:bg-stone-800 sm:px-3 ${
               rail === "chat" ? "bg-stone-200/80 font-medium dark:bg-stone-800" : "text-stone-600 dark:text-stone-300"
             }`}
             title={t("Belgeyle ilgili soru sor")}
           >
             <ChatIcon size={16} /> {" "}{t("AI'a sor")}</button>
-          <details ref={moreRef} className="group relative">
-            <summary className="flex h-10 cursor-pointer list-none items-center rounded-lg px-3 text-sm text-stone-500 marker:hidden hover:bg-stone-200/70 hover:text-stone-900 dark:hover:bg-stone-800 dark:hover:text-stone-100">
+          <details ref={moreRef} className="group relative ml-auto">
+            <summary className="flex h-10 cursor-pointer list-none items-center rounded-lg px-2.5 text-sm text-stone-600 marker:hidden hover:bg-stone-200/70 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-stone-100 sm:px-3">
               {t("Diğer")}</summary>
-            <div className="absolute right-0 top-11 z-20 min-w-36 rounded-xl border border-stone-200 bg-white p-1.5 shadow-[0_14px_38px_rgba(28,25,23,0.14)] dark:border-stone-700 dark:bg-stone-900">
+            <div className="absolute right-0 top-11 z-20 max-h-[70dvh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-stone-200 bg-white p-1.5 shadow-[0_14px_38px_rgba(28,25,23,0.14)] dark:border-stone-700 dark:bg-stone-900">
+              <button
+                type="button"
+                className={`${menuItemClass} sm:hidden`}
+                onClick={() => {
+                  closeMenu();
+                  onRailToggle("highlights");
+                }}
+              >
+                <HighlightIcon size={16} /> {t("Vurgular")}
+                {highlightCount > 0 ? <span className="ml-auto text-xs tabular-nums text-stone-500">{highlightCount}</span> : null}
+              </button>
+              <label className="flex min-h-[40px] items-center gap-2 px-3 text-sm">
+                <span>{t("Klasör:")}</span>
+                <select
+                  value={doc.folder_id === null ? "" : String(doc.folder_id)}
+                  onChange={(event) =>
+                    void patch({ folderId: event.target.value === "" ? null : Number(event.target.value) })
+                  }
+                  className="min-h-[36px] min-w-0 flex-1 rounded-md border border-stone-300 bg-white px-2 text-sm dark:border-stone-700 dark:bg-stone-900"
+                >
+                  <option value="">{t("Klasörsüz")}</option>
+                  {folders.map((folder) => (
+                    <option key={folder.id} value={String(folder.id)}>
+                      {folder.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <form
+                className="flex min-h-[44px] items-center px-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const value = tagInput.trim();
+                  if (!value) return;
+                  setTagInput("");
+                  void saveTags([...detail.tags, value]);
+                }}
+              >
+                <input
+                  value={tagInput}
+                  onChange={(event) => setTagInput(event.target.value)}
+                  placeholder={t("+ etiket")}
+                  aria-label={t("Etiket ekle")}
+                  className="min-h-[36px] w-full rounded-md border border-stone-300 bg-transparent px-2 text-sm placeholder:text-stone-500 dark:border-stone-700 dark:placeholder:text-stone-400"
+                />
+              </form>
+              <div ref={exportSlotRef} />
+              <div className="my-1 border-t border-stone-200 dark:border-stone-700" />
               <button
                 type="button"
                 onClick={() => void remove()}
@@ -169,7 +227,7 @@ export function DocHeader({
               >
                 {t("Dokümanı sil")}</button>
               <p className="px-3 pb-1 pt-0.5 text-[11px] text-stone-500 dark:text-stone-400">
-                {t("Geri alınabilir")}</p>
+                {t("Geri alınabilir")}{doc.published_at ? ` · ${archivedAt}` : ""}</p>
             </div>
           </details>
         </div>
@@ -199,63 +257,30 @@ export function DocHeader({
           <ReadStateControl
             value={doc.read_state}
             onChange={(next) => void patch({ readState: next })}
-            size="sm"
           />
         </span>
-        <label className="flex min-h-[32px] items-center gap-1">
-          <span>{t("Klasör:")}</span>
-          <select
-            value={doc.folder_id === null ? "" : String(doc.folder_id)}
-            onChange={(event) =>
-              void patch({ folderId: event.target.value === "" ? null : Number(event.target.value) })
-            }
-            className="rounded border border-stone-300 bg-white px-1.5 py-1 text-xs outline-none dark:border-stone-700 dark:bg-stone-900"
-          >
-            <option value="">{t("Klasörsüz")}</option>
-            {folders.map((folder) => (
-              <option key={folder.id} value={String(folder.id)}>
-                {folder.name}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
-      <div className="no-print flex flex-wrap items-center gap-1.5">
-        {detail.tags.map((tag) => (
-          <span
-            key={tag}
-            className="flex items-center gap-1 rounded-full bg-stone-200/80 px-2.5 py-1 text-xs text-stone-600 dark:bg-stone-700/70 dark:text-stone-300"
-          >
-            {tag}
-            <button
-              type="button"
-              className="text-stone-500 hover:text-red-500"
-              onClick={() => void saveTags(detail.tags.filter((candidate) => candidate !== tag))}
-              aria-label={t("{0} etiketini kaldır", tag)}
+      {detail.tags.length > 0 ? (
+        <div className="no-print flex flex-wrap items-center gap-1.5">
+          {detail.tags.map((tag) => (
+            <span
+              key={tag}
+              className="flex items-center gap-1 rounded-full bg-stone-200/80 pl-2.5 text-xs text-stone-600 dark:bg-stone-700/70 dark:text-stone-300"
             >
-              ×
-            </button>
-          </span>
-        ))}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const value = tagInput.trim();
-            if (!value) return;
-            setTagInput("");
-            void saveTags([...detail.tags, value]);
-          }}
-        >
-          <input
-            value={tagInput}
-            onChange={(event) => setTagInput(event.target.value)}
-              placeholder={t("+ etiket")}
-            aria-label={t("Etiket ekle")}
-            className="w-28 rounded-full border border-dashed border-stone-300 bg-transparent px-2.5 py-1 text-xs outline-none placeholder:text-stone-500 focus:border-stone-500 dark:border-stone-700 dark:placeholder:text-stone-400"
-          />
-        </form>
-      </div>
+              {tag}
+              <button
+                type="button"
+                className="flex h-7 w-7 items-center justify-center text-stone-500 hover:text-red-500"
+                onClick={() => void saveTags(detail.tags.filter((candidate) => candidate !== tag))}
+                aria-label={t("{0} etiketini kaldır", tag)}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
 
       {error ? (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">

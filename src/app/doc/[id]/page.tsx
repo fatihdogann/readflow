@@ -8,8 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function DocumentPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ existing?: string }>;
 }) {
   const { id } = await params;
   const numericId = Number(id);
@@ -19,5 +21,5 @@ export default async function DocumentPage({
   const detail = getDocumentDetail(db, numericId);
   if (!detail) notFound();
 
-  return <DocWorkspace initial={detail} folders={listFolders(db)} />;
+  return <DocWorkspace initial={detail} folders={listFolders(db)} alreadyArchived={(await searchParams).existing === "1"} />;
 }

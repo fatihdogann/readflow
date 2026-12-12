@@ -163,6 +163,10 @@ export async function importPaths(db: SqliteDb, targets: string[], options: Impo
         try {
           const input = await fetchUrl(entry.url);
           const doc = await createDocumentFromInput(db, { ...input, sourceUrl: entry.url, title: entry.title });
+          if (doc.existing) {
+            result.skipped++;
+            continue;
+          }
           if (entry.tags.length) setDocumentTags(db, doc.id, entry.tags);
           result.created++;
           onProgress(`  + ${entry.url}`);

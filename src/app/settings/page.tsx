@@ -1,8 +1,11 @@
 import { getT } from "@/lib/i18n/server";
 import { AgentRunnerCard } from "@/components/AgentRunnerCard";
 import { AgentSettings } from "@/components/AgentSettings";
+import { AutoSummaryCard } from "@/components/AutoSummaryCard";
 import { BackupCard } from "@/components/BackupCard";
 import { BookmarkletCard } from "@/components/BookmarkletCard";
+import { getDb } from "@/lib/db/connection";
+import { isAutoSummaryEnabled } from "@/lib/jobs/autoSummary";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +21,10 @@ export default async function SettingsPage() {
       <header>
         <h1 className="text-2xl font-semibold tracking-[-0.025em]">{t("Ayarlar")}</h1>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          {t("Tarayıcıdan içerik gönderme, yedekleme ve yerel AI bağlantı profilleri. Kimlik bilgileri CLI'ın kendi oturumunda kalır; Readflow yalnızca CLI'ı çalıştırır.")}</p>
+          {t("İçerik gönderme, otomatik özet, yedekleme ve yapay zekâ seçimi.")}</p>
       </header>
       <BookmarkletCard />
+      <AutoSummaryCard initialEnabled={isAutoSummaryEnabled(getDb())} />
       <BackupCard />
       <AgentRunnerCard />
       <AgentSettings />

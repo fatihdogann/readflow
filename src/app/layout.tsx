@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import Script from "next/script";
 import "./globals.css";
 import { MobileNav, Sidebar } from "@/components/Sidebar";
 import { ServiceWorker } from "@/components/ServiceWorker";
@@ -45,9 +44,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className="min-h-screen bg-[#faf9f7] text-stone-900 antialiased dark:bg-[#171512] dark:text-stone-200">
+        {/* Düz <script>: next/script'in beforeInteractive kuyruğu ilk çizimden sonra çalışıp beyaz parlatıyordu. */}
+        <script id="theme-init" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInit }} />
         <LanguageProvider locale={locale}>
-        {/* Tema başlangıcı: hydrate öncesi çalışır, parlaklık sıçramasını önler */}
-        <Script id="theme-init" strategy="beforeInteractive" nonce={nonce}>{themeInit}</Script>
         <ServiceWorker />
         <a
           href="#main-content"

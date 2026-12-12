@@ -37,6 +37,9 @@ Açık ve koyu tema desteklenir. Dil değişimi arşivdeki belge ve not metinler
 - AI işlemleri **remote LLM API'si ile değil**, kendi bilgisayarındaki coding-agent CLI üzerinden yapılır. **Hiçbir LLM API key istemez.** CLI'ın kendisi kendi oturumuyla uzak model sağlayıcısına bağlanabilir; Readflow'un verisi (dokümanlar, notlar, çıktılar) ise yalnızca `~/.readflow/` içinde saklanır — "yerel saklama" ile "AI tamamen çevrimdışı" aynı şey değildir.
 - İş oluşturulduğunda **kaynak metin, notlar ve AI yapılandırması snapshot olarak sabitlenir**; sonraki değişiklikler bekleyen işi etkilemez. Retry aynı snapshot ile çalışır.
 - Arama, favoriler, klasörler, etiketler, okuma durumu (Okunacak/Okuyorum/Bitti), domain/AI filtreleri ve "Notlu"/"Düzenlenmiş" filtreleriyle arşivde gezilir. Her AI çıktısının değişmez sürüm geçmişi tutulur.
+- **Kısa özet kendiliğinden gelir**: 1.500 karakterden uzun yeni içeriğin özeti makalenin üstünde durur. Metin seçili agent CLI'a gönderilir; Ayarlar'dan kapatılabilir.
+- **Aynı bağlantı ikinci kez eklenmez**: arşivdeki belge açılır.
+- **Makale görselleri** kaynak siteden yüklenir (yalnız HTTPS, yönlendiren bilgisi gönderilmez).
 - **Bağımsız notlar** klasöre bırakılıp etiketlenebilir. Telefonda not kartına yaklaşık yarım saniye basılı tutmak işlem panelini açar; aynı panel karttaki **İşlemler** düğmesiyle de erişilebilir.
 - **Çevrimdışı okunur**: service worker son 60 sayfayı önbelleğe alır; Tailscale kopsa veya Mac uykuda olsa da daha önce açtığın belgeler telefonda okunabilir (API istekleri önbelleğe alınmaz).
 - **Vurgular** sayfası tüm belgelerdeki altı çizilenleri ve notları bir arada gösterir: renk/metin/notlu filtreleri, belgeye atlama ve Markdown olarak panoya kopyalama.

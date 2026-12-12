@@ -20,7 +20,7 @@ Readflow, **local-first** kişisel okuma/metin işleme uygulamasıdır: URL veya
 
 ```
 src/lib/db/          SQLite bağlantısı (WAL), migrations.ts (sürüm meta tablosunda), repo/ (documents, notes, jobs, outputs, folders, tags, meta)
-src/lib/jobs/        job queue yardımcıları + ReadflowWorker döngüsü (kalp atışı meta'ya yazılır)
+src/lib/jobs/        job queue yardımcıları + ReadflowWorker döngüsü (kalp atışı meta'ya yazılır); autoSummary: yeni belgeye kısa özet (`meta.auto_summary`)
 src/lib/agent/       AgentAdapter sözleşmesi; CommandAgentAdapter (stdin/stdout, shell yok), MockAgentAdapter, detect (CLI --help imza doğrulaması)
 src/lib/ai/instructions/  Tüm prompt'lar burada — React component'larına asla gömme
 src/lib/import/      toplu içe aktarma (klasör, url'li CSV, yer imi HTML'i) — createDocumentFromInput üzerinden

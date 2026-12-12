@@ -28,6 +28,7 @@ computer to use your personal reading workspace.
 - **Personal archive:** folders, tags, favorites, reading status, full-text search and standalone notes.
 - **Highlights:** annotate documents, filter highlights and copy them as Markdown.
 - **AI processing:** readability edits and short/normal/detailed summaries, using your own authenticated agent CLI or MCP agent.
+- **Automatic short summary:** shown above newly added items longer than 1,500 characters. It sends the text to your selected agent CLI; turn it off in Settings.
 - **Version history:** original content, your edits and AI outputs remain separate; jobs preserve their source/configuration snapshots.
 - **Export and backup:** text, Markdown, PDF and DOCX exports; SQLite backups and verified restore tooling. Optional Notion/Telegram integrations.
 - **Phone access:** sharing integrations and cached reading; private-network access can use Tailscale.
@@ -110,6 +111,8 @@ An optional `pnpm worker:remote` deployment connects a local agent worker to you
 own hosted web/queue service. In that configuration, archive storage is on the
 web server. Keep personal databases, `.env.local` and credentials out of Git.
 See [SECURITY.md](SECURITY.md) for security reporting.
+
+- Article images load from their original sites (HTTPS only, without a referrer) when you open a document.
 
 ## Limits
 

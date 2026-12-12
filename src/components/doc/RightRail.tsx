@@ -51,7 +51,10 @@ export function RightRail({
       // Panel kapanınca odak kendi açma düğmesine döner. Düğme DOM'da aranır:
       // panel yeniden oluşturulduğunda (router.refresh) açılışta yakalanan öğe
       // bayatlamış olabilir.
-      const trigger = document.querySelector<HTMLElement>(`[data-rail-trigger="${tab}"]`);
+      // Dar ekranda Vurgular düğmesi gizlidir; görünmeyen düğme odak alamaz.
+      const trigger = Array.from(document.querySelectorAll<HTMLElement>(`[data-rail-trigger="${tab}"]`)).find(
+        (element) => element.offsetParent !== null,
+      );
       (trigger ?? opener)?.focus();
     };
   }, [tab]);

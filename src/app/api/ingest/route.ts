@@ -4,6 +4,7 @@ import { apiErrorResponse } from "@/lib/api/http";
 import { getDb } from "@/lib/db/connection";
 import { getMeta, setMeta } from "@/lib/db/repo/meta";
 import { createDocumentFromInput } from "@/lib/documents/service";
+import { queueAutoSummary } from "@/lib/jobs/autoSummary";
 import { looksLikeUrl } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -82,9 +83,10 @@ export async function POST(request: Request): Promise<Response> {
     const text = body.text?.trim();
     const input = text && !body.url && !body.html && looksLikeUrl(text) ? { ...body, url: text, text: undefined } : body;
     const document = await createDocumentFromInput(getDb(), input);
+    if (!document.existing) queueAutoSummary(getDb(), document);
     return Response.json(
-      { id: document.id, title: document.title },
-      { status: 201, headers: CORS_HEADERS },
+      { id: document.id, title: document.title, existing: document.existing ?? false },
+      { status: document.existing ? 200 : 201, headers: CORS_HEADERS },
     );
   } catch (error) {
     const response = apiErrorResponse(error);

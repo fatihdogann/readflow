@@ -39,6 +39,23 @@ describe("createDocumentFromInput", () => {
     }
   });
 
+  it("aynı bağlantıyı ikinci kez eklemez; tarayıcıdan gelen daha dolu sürümü ekler", async () => {
+    const handle = createTestDb();
+    const page = (words: number) =>
+      `<html><head><title>Faiz kararı</title></head><body><article><h1>Faiz kararı</h1><p>${"Uzun bir cümle. ".repeat(words)}</p></article></body></html>`;
+    try {
+      const first = await createDocumentFromInput(handle.db, { html: page(40), sourceUrl: "https://example.com/a?id=1" });
+      const again = await createDocumentFromInput(handle.db, { url: "https://example.com/a?utm_source=x&id=1#giris" });
+      expect(again).toMatchObject({ id: first.id, existing: true });
+      const other = await createDocumentFromInput(handle.db, { html: page(40), sourceUrl: "https://example.com/a?id=2" });
+      expect(other.id).not.toBe(first.id);
+      const fuller = await createDocumentFromInput(handle.db, { html: page(90), sourceUrl: "https://example.com/a?id=1" });
+      expect(fuller.existing).toBeUndefined();
+    } finally {
+      handle.cleanup();
+    }
+  });
+
   it("ne url ne metin verilirse hata verir", async () => {
     const handle = createTestDb();
     try {
