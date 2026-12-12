@@ -18,6 +18,8 @@ export interface CliCapabilities {
   sandboxReadonlyFlag: boolean;
   /** `--effort <level>` bayrağı doğrulandı mı (claude) */
   effortFlag: boolean;
+  /** `--safe-mode` + `--tools` doğrulandı mı (claude: kişisel eklenti/hook ve araçlar kapalı çalışır) */
+  isolationFlags: boolean;
   /** `-c key=value` config override bayrağı doğrulandı mı (codex: reasoning effort buradan) */
   configOverrideFlag: boolean;
   /** Prompt mutlaka konumsal argüman olarak mı verilmeli (jcode: <MESSAGE>) */
@@ -68,6 +70,7 @@ export function discoverCapabilities(cli: SupportedCli, runner: HelpRunner = def
     providerFlag: false,
     sandboxReadonlyFlag: false,
     effortFlag: false,
+    isolationFlags: false,
     configOverrideFlag: false,
     argvRequired: false,
     jsonFlag: false,
@@ -91,6 +94,7 @@ export function discoverCapabilities(cli: SupportedCli, runner: HelpRunner = def
     caps.modelFlag = /(^|\s)--model\b/.test(help.output);
     // "--effort <level>  Effort level for the current session (low, medium, high, xhigh, max)"
     caps.effortFlag = /(^|\s)--effort\b/.test(help.output);
+    caps.isolationFlags = /(^|\s)--safe-mode\b/.test(help.output) && /(^|\s)--tools\b/.test(help.output);
   } else if (cli === "codex") {
     caps.nonInteractive = /\bexec\b/.test(help.output) && /non-interactive/i.test(help.output);
     caps.modelFlag = /(^|\s)-m,|--model\b/.test(combined);

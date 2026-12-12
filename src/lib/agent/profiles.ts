@@ -86,6 +86,8 @@ export function buildArgvForProfile(input: {
 
   if (input.cli === "claude") {
     const argv = ["claude", "-p"];
+    // Kullanıcının hook/eklenti talimatları çıktıya sızmasın, belge içindeki talimat araç çalıştıramasın.
+    if (caps.isolationFlags) argv.push("--safe-mode", "--tools", "");
     if (input.model && caps.modelFlag) argv.push("--model", input.model.trim().slice(0, 160));
     if (effort && caps.effortFlag) argv.push("--effort", effort);
     return argv;

@@ -169,6 +169,13 @@ describe("profil komut üretimi (shellsiz argv kaynağı)", () => {
     expect(argv).toEqual(["claude", "-p", "--model", "x y z"]);
   });
 
+  it("claude: yalıtım bayrakları destekleniyorsa kişisel ayarlar ve araçlar kapatılır", () => {
+    const caps = discoverCapabilities("claude", runnerFor(`${claudeHelp}  --safe-mode\n  --tools <tools...>\n`));
+    expect(buildArgvForProfile({ cli: "claude", model: "m", effort: "low" }, caps)).toEqual([
+      "claude", "-p", "--safe-mode", "--tools", "", "--model", "m", "--effort", "low",
+    ]);
+  });
+
   it("jcode argv'sı --json + provider/model bayraklarını taşır", () => {
     const caps = discoverCapabilities("jcode", runnerFor(jcodeHelp, undefined, jcodeRunHelp));
     expect(caps.jsonFlag).toBe(true);
