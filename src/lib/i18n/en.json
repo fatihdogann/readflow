@@ -394,7 +394,6 @@
   "durum:": "status:",
   "karakter ·": "characters ·",
   "kelime ·": "words ·",
-  "vurgu": "highlights",
   "kayıtlı": "saved",
   "işliyor": "processing",
   "başarılı": "successful",
@@ -502,5 +501,10 @@
   "AI bağlı değil": "AI not connected",
   "Özet dili": "Summary language",
   "Her zaman Türkçe": "Always Turkish",
-  "Metnin dilinde": "Same as the text"
+  "Metnin dilinde": "Same as the text",
+  "1 vurgu": "1 highlight",
+  "{0} vurgu": "{0} highlights",
+  "1 belge": "1 document",
+  "{0} belge": "{0} documents",
+  "dosya": "file"
 }

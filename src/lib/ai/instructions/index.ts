@@ -68,7 +68,7 @@ HER SEVİYEDE GEÇERLİ KURALLAR:
 3. Önemli tarihleri koru.
 4. Teknik anlamı bozma; terimleri değiştirme.
 5. Kaynakta olmayan bilgi üretme; yorum ekleme.
-${language === "tr" ? "6. Özeti kaynağın dili ne olursa olsun Türkçe yaz; özel adları ve yerleşik terimleri çevirme." : "6. Özeti metnin dilinde yaz: kaynak Türkçe ise Türkçe, İngilizce ise İngilizce."}
+${language === "tr" ? "6. Özeti kaynağın dili ne olursa olsun Türkçe yaz; özel adları ve yerleşik terimleri çevirme." : "6. Özeti bu talimatların dilinde değil, METNİN dilinde yaz: kaynak Türkçe ise Türkçe, İngilizce ise İngilizce (Write the summary in the language of the text itself)."}
 
 ÇIKTI FORMATI:
 - Yalnızca Markdown döndür.

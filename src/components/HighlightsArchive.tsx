@@ -139,7 +139,7 @@ export function HighlightsArchive() {
       </div>
 
       <p className="text-xs text-stone-500 dark:text-stone-400" aria-live="polite">
-        {loading ? t("Yükleniyor…") : `${rows.length} vurgu · ${groups.length} belge`}
+        {loading ? t("Yükleniyor…") : `${countLabel(t, rows.length, "vurgu")} · ${countLabel(t, groups.length, "belge")}`}
       </p>
 
       {error ? (
@@ -167,7 +167,7 @@ export function HighlightsArchive() {
                 {group.title}
               </Link>
               <span className="text-[11px] text-stone-500 dark:text-stone-400">
-                {group.items.length} {" "}{t("vurgu")}</span>
+                {countLabel(t, group.items.length, "vurgu")}</span>
             </div>
             <ul className="flex flex-col gap-2">
               {group.items.map((item) => (
@@ -200,4 +200,9 @@ export function HighlightsArchive() {
       </ul>
     </div>
   );
+}
+
+// Türkçede sayıdan sonra tekil kalır; İngilizce çeviri tekil/çoğul ayrı anahtarla gelir.
+function countLabel(t: (key: string, ...args: (string | number)[]) => string, n: number, noun: "vurgu" | "belge"): string {
+  return n === 1 ? t(`1 ${noun}`) : t(`{0} ${noun}`, n);
 }

@@ -16,7 +16,7 @@ export async function BackupCard() {
       <h2 id="backup-heading" className="text-sm font-semibold">
         {t("Yedek ve taşıma")}</h2>
       <p className="mt-1 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-        {t("Tüm arşiv tek bir SQLite dosyasıdır: belgeler, düzenlemeler, vurgular, AI çıktıları ve geçmiş. İndirilen dosyayı başka bir bilgisayarda")}{" "}<code>pnpm db:restore &lt;dosya&gt;</code> {" "}{t("ile geri yükleyebilirsin.")}</p>
+        {t("Tüm arşiv tek bir SQLite dosyasıdır: belgeler, düzenlemeler, vurgular, AI çıktıları ve geçmiş. İndirilen dosyayı başka bir bilgisayarda")}{" "}<code>pnpm db:restore &lt;{t("dosya")}&gt;</code> {" "}{t("ile geri yükleyebilirsin.")}</p>
       <p
         role={stale ? "status" : undefined}
         className={`mt-3 text-sm ${stale ? "font-medium text-amber-700 dark:text-amber-400" : "text-stone-600 dark:text-stone-400"}`}
